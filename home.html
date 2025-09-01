@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIRO - Home</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-brand i {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a5568;
+        }
+
+        .admin-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .card-header h3 {
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .card-content {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .endpoint-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .endpoint-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .endpoint-list li:last-child {
+            border-bottom: none;
+        }
+
+        .endpoint-url {
+            font-family: 'Courier New', monospace;
+            background: #f7fafc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #667eea;
+        }
+
+        .access-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .access-admin {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .access-member {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+
+        .access-public {
+            background: #c6f6d5;
+            color: #2f855a;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .project-info {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="admin-nav">
+            <div class="nav-brand">
+                <i class="fas fa-shield-alt"></i>
+                <h2>DIRO Admin Panel</h2>
+            </div>
+            <div class="nav-actions">
+                <div class="user-info">
+                    <i class="fas fa-user-shield"></i>
+                    <span id="currentUser">Loading...</span>
+                    <span class="badge access-admin">ADMIN</span>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </nav>
+
+        <div class="project-info">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i>
+                <h3>Project Information</h3>
+            </div>
+            <div class="card-content">
+                <p><strong>DIRO (Document Intelligence & Research Operations)</strong> is a comprehensive platform for processing and analyzing documents using advanced AI technologies.</p>
+                <p>This system provides:</p>
+                <ul style="margin: 15px 0; padding-left: 20px;">
+                    <li>Document extraction using ChatGPT and Agentic AI systems</li>
+                    <li>Quality assurance checks and validation</li>
+                    <li>PDF processing with Paddle OCR</li>
+                    <li>Session management and data tracking</li>
+                    <li>Admin tools for user and system management</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="admin-dashboard">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-route"></i>
+                    <h3>Available Endpoints</h3>
+                </div>
+                <div class="card-content">
+                    <ul class="endpoint-list">
+                        <li>
+                            <span class="endpoint-url">/</span>
+                            <span class="access-badge access-admin">Admin Only</span>
+                        </li>
+                        <li>
+                            <span class="endpoint-url">/sessionViewer</span>
+                            <span class="access-badge access-member">Admin & Member</span>
+                        </li>
+                        <li>
+                            <span class="endpoint-url">/dbDashboard</span>
+                            <span class="access-badge access-member">Admin & Member</span>
+                        </li>
+                        <li>
+                            <span class="endpoint-url">/stats</span>
+                            <span class="access-badge access-public">Public</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-users-cog"></i>
+                    <h3>User Management</h3>
+                </div>
+                <div class="card-content">
+                    <p>Manage system users and their access privileges.</p>
+                    <div class="admin-actions">
+                        <button class="action-btn" onclick="openAddUserModal()">
+                            <i class="fas fa-user-plus"></i> Add User
+                        </button>
+                        <button class="action-btn secondary" onclick="openChangePasswordModal()">
+                            <i class="fas fa-key"></i> Change Password
+                        </button>
+                        <button class="action-btn warning" onclick="viewUsers()">
+                            <i class="fas fa-users"></i> View Users
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-server"></i>
+                    <h3>Environment Control</h3>
+                </div>
+                <div class="card-content">
+                    <p>Switch between different server environments and restart the server.</p>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Current Environment:</label>
+                        <span id="currentEnvironment" style="padding: 4px 8px; border-radius: 4px; background: #f7fafc; color: #667eea; font-family: monospace;">Loading...</span>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 600;">Select Environment:</label>
+                        <select id="environmentSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="prod">Production (prod)</option>
+                            <option value="stage1">Stage 1 (stage1)</option>
+                            <option value="stage2">Stage 2 (stage2)</option>
+                        </select>
+                    </div>
+                    <div class="admin-actions">
+                        <button class="action-btn" onclick="saveEnvironment()">
+                            <i class="fas fa-save"></i> Save Environment
+                        </button>
+                        <button class="action-btn secondary" onclick="runServerWithEnvironment()">
+                            <i class="fas fa-play"></i> Run Server
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-network-wired"></i>
+                    <h3>Network Info</h3>
+                </div>
+                <div class="card-content">
+                    <p>Get your internal IP address for network sharing.</p>
+                    <div id="networkInfo" style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #667eea; display: none;">
+                        <div style="margin-bottom: 10px;">
+                            <strong>Internal IP:</strong> <span id="internalIP" style="font-family: monospace; color: #667eea;"></span>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>SessionViewer URL:</strong> 
+                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                                <input type="text" id="sessionViewerURL" readonly style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; background: white;">
+                                <button onclick="copySessionViewerURL()" style="padding: 8px 12px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;" title="Copy URL">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-actions">
+                        <button class="action-btn" onclick="getNetworkInfo()">
+                            <i class="fas fa-wifi"></i> Get Network Info
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Quick Access</h3>
+                </div>
+                <div class="card-content">
+                    <p>Navigate to main application features.</p>
+                    <div class="admin-actions">
+                        <a href="/sessionViewer" class="action-btn">
+                            <i class="fas fa-database"></i> Session Viewer
+                        </a>
+                        <a href="/dbDashboard" class="action-btn secondary">
+                            <i class="fas fa-chart-bar"></i> DB Dashboard
+                        </a>
+                        <a href="/stats" class="action-btn warning">
+                            <i class="fas fa-analytics"></i> Statistics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add User Modal -->
+        <div id="addUserModal" class="warning-modal hidden">
+            <div class="warning-content">
+                <div class="warning-header">
+                    <i class="fas fa-user-plus"></i>
+                    <h3>Add New User</h3>
+                </div>
+                <div class="warning-body">
+                    <form id="addUserForm">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Username</label>
+                            <input type="text" id="newUsername" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Password</label>
+                            <input type="password" id="newPassword" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Role</label>
+                            <select id="newRole" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="member">Member</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="warning-actions">
+                    <button class="btn btn-secondary" onclick="closeAddUserModal()">Cancel</button>
+                    <button class="btn btn-warning" onclick="addUser()">Add User</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password Modal -->
+        <div id="changePasswordModal" class="warning-modal hidden">
+            <div class="warning-content">
+                <div class="warning-header">
+                    <i class="fas fa-key"></i>
+                    <h3>Change Password</h3>
+                </div>
+                <div class="warning-body">
+                    <form id="changePasswordForm">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Username</label>
+                            <input type="text" id="changeUsername" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">New Password</label>
+                            <input type="password" id="changeNewPassword" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                    </form>
+                </div>
+                <div class="warning-actions">
+                    <button class="btn btn-secondary" onclick="closeChangePasswordModal()">Cancel</button>
+                    <button class="btn btn-warning" onclick="changePassword()">Change Password</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users List Modal -->
+        <div id="usersModal" class="warning-modal hidden">
+            <div class="warning-content" style="max-width: 700px;">
+                <div class="warning-header">
+                    <i class="fas fa-users"></i>
+                    <h3>System Users</h3>
+                </div>
+                <div class="warning-body">
+                    <div id="usersList"></div>
+                </div>
+                <div class="warning-actions">
+                    <button class="btn btn-secondary" onclick="closeUsersModal()">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Environment Notification Modal -->
+        <div id="environmentModal" class="warning-modal hidden">
+            <div class="warning-content">
+                <div class="warning-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Environment Switch Notice</h3>
+                </div>
+                <div class="warning-body">
+                    <p id="environmentMessage"></p>
+                </div>
+                <div class="warning-actions">
+                    <button class="btn btn-secondary" onclick="closeEnvironmentModal()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load current user info
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/api/user-info');
+                const user = await response.json();
+                document.getElementById('currentUser').textContent = user.username;
+            } catch (error) {
+                console.error('Failed to load user info');
+            }
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                await fetch('/logout', { method: 'POST' });
+                window.location.href = '/login.html';
+            } catch (error) {
+                console.error('Logout failed');
+            }
+        }
+
+        // Add User Modal
+        function openAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').classList.add('hidden');
+            document.getElementById('addUserForm').reset();
+        }
+
+        async function addUser() {
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('newRole').value;
+
+            try {
+                const response = await fetch('/api/add-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert('User added successfully!');
+                    closeAddUserModal();
+                } else {
+                    alert('Failed to add user: ' + result.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+
+        // Change Password Modal
+        function openChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.remove('hidden');
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.add('hidden');
+            document.getElementById('changePasswordForm').reset();
+        }
+
+        async function changePassword() {
+            const username = document.getElementById('changeUsername').value;
+            const newPassword = document.getElementById('changeNewPassword').value;
+
+            try {
+                const response = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, newPassword, adminChange: true })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert('Password changed successfully!');
+                    closeChangePasswordModal();
+                } else {
+                    alert('Failed to change password: ' + result.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+
+        // View Users Modal
+        async function viewUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                
+                let html = '<table style="width: 100%; border-collapse: collapse;">';
+                html += '<thead><tr style="background: #f7fafc;"><th style="padding: 10px; border: 1px solid #e2e8f0;">Username</th><th style="padding: 10px; border: 1px solid #e2e8f0;">Role</th><th style="padding: 10px; border: 1px solid #e2e8f0;">Created</th><th style="padding: 10px; border: 1px solid #e2e8f0;">Last Login</th></tr></thead>';
+                html += '<tbody>';
+                
+                users.forEach(user => {
+                    html += `<tr>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">${user.username}</td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;"><span class="access-badge access-${user.role}">${user.role.toUpperCase()}</span></td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">${new Date(user.created_at).toLocaleDateString()}</td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">${user.last_login === 'never' ? 'Never' : new Date(user.last_login).toLocaleDateString()}</td>
+                    </tr>`;
+                });
+                
+                html += '</tbody></table>';
+                document.getElementById('usersList').innerHTML = html;
+                document.getElementById('usersModal').classList.remove('hidden');
+            } catch (error) {
+                alert('Failed to load users: ' + error.message);
+            }
+        }
+
+        function closeUsersModal() {
+            document.getElementById('usersModal').classList.add('hidden');
+        }
+
+        // Environment Management Functions
+        async function loadCurrentEnvironment() {
+            try {
+                const response = await fetch('/api/environment');
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('currentEnvironment').textContent = data.environment;
+                    document.getElementById('environmentSelect').value = data.environment;
+                } else {
+                    document.getElementById('currentEnvironment').textContent = 'Error';
+                }
+            } catch (error) {
+                document.getElementById('currentEnvironment').textContent = 'Error';
+                console.error('Failed to load environment:', error);
+            }
+        }
+
+        async function saveEnvironment() {
+            const selectedEnv = document.getElementById('environmentSelect').value;
+            const currentEnv = document.getElementById('currentEnvironment').textContent;
+            
+            try {
+                const response = await fetch('/api/environment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ environment: selectedEnv })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    document.getElementById('currentEnvironment').textContent = selectedEnv;
+                    
+                    // Show appropriate notification based on environment switch
+                    let message = '';
+                    if (currentEnv === 'prod' && ['stage1', 'stage2'].includes(selectedEnv)) {
+                        message = `Environment switched from prod to ${selectedEnv}. Make sure to enable the VPN accordingly.`;
+                    } else if (['stage1', 'stage2'].includes(currentEnv) && selectedEnv === 'prod') {
+                        message = `Environment switched from ${currentEnv} to prod. Make sure to disable the VPN accordingly.`;
+                    } else if (currentEnv !== selectedEnv) {
+                        message = `Environment switched from ${currentEnv} to ${selectedEnv}.`;
+                    } else {
+                        message = 'Environment setting saved successfully.';
+                    }
+                    
+                    showEnvironmentNotification(message);
+                } else {
+                    alert('Failed to save environment: ' + result.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+
+        async function runServerWithEnvironment() {
+            const selectedEnv = document.getElementById('environmentSelect').value;
+            
+            try {
+                const response = await fetch('/api/run-server', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ environment: selectedEnv })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert('Server is being restarted with environment: ' + selectedEnv);
+                } else {
+                    alert('Failed to restart server: ' + result.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+
+        function showEnvironmentNotification(message) {
+            document.getElementById('environmentMessage').textContent = message;
+            document.getElementById('environmentModal').classList.remove('hidden');
+        }
+
+        function closeEnvironmentModal() {
+            document.getElementById('environmentModal').classList.add('hidden');
+        }
+
+        // Network Info Functions
+        async function getNetworkInfo() {
+            try {
+                const response = await fetch('/api/network-info');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('internalIP').textContent = data.internal_ip;
+                    document.getElementById('sessionViewerURL').value = data.session_viewer_url;
+                    document.getElementById('networkInfo').style.display = 'block';
+                } else {
+                    alert('Failed to get network info: ' + data.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+
+        function copySessionViewerURL() {
+            const urlInput = document.getElementById('sessionViewerURL');
+            urlInput.select();
+            urlInput.setSelectionRange(0, 99999); // For mobile devices
+            
+            try {
+                document.execCommand('copy');
+                // Temporarily change button text to show success
+                const button = event.target.closest('button');
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i>';
+                button.style.background = '#48bb78';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.style.background = '#667eea';
+                }, 1000);
+            } catch (err) {
+                // Fallback for browsers that don't support execCommand
+                alert('Could not copy URL. Please copy manually: ' + urlInput.value);
+            }
+        }
+
+        // Load user info and environment on page load
+        loadUserInfo();
+        loadCurrentEnvironment();
+    </script>
+</body>
+</html>

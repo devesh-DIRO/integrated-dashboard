@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🤖 AI-Powered Couchbase READ-ONLY Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/dbDashboard/db_dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+    <div class="bg-decoration"></div>
+    
+    <div class="container">
+        <div class="production-warning">
+            🔒 PRODUCTION MODE - READ-ONLY ACCESS + AI ASSISTANT 🤖
+        </div>
+        
+        <div class="header" style="position: relative;">
+            <h1>🤖 AI-Powered Couchbase Console</h1>
+            <p>Advanced READ-ONLY Database Explorer with Intelligent Assistant</p>
+            <div style="position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px;">
+                <span id="currentUser" style="color: #aaa;">Loading...</span>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 20px; color: #6c63ff;">🔌 Connection Status</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button class="btn btn-info" onclick="checkConnection()">
+                    🔍 Check Connection
+                </button>
+                <button class="btn btn-success" onclick="reconnect()">
+                    🔄 Reconnect
+                </button>
+                <button class="btn btn-warning" onclick="showEnvironment()">
+                    🌍 Environment Info
+                </button>
+            </div>
+            <div id="status-result"></div>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: #28a745;">📄 Document Viewer</h2>
+                <div class="form-group">
+                    <label>Document ID</label>
+                    <input type="text" id="get-doc-id" placeholder="e.g., HI_KnowledgeBase" value="HI_KnowledgeBase">
+                </div>
+                <div class="form-group">
+                    <label>Bucket</label>
+                    <select id="get-bucket">
+                        <option value="countryinfo" selected>countryinfo</option>
+                        <option value="phonebooks_shadow">phonebooks_shadow</option>
+                        <option value="customer">customer</option>
+                        <option value="logs">logs</option>
+                        <option value="Auto_Navigation_Data">Auto_Navigation_Data</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="getDocument()">👁️ View Document</button>
+                    <button class="btn btn-info btn-icon" title="Save as Quick Test" onclick="prepareQuickTest()">⭐</button>
+                </div>
+                <div id="get-result"></div>
+            </div>
+            
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: #ffc107;">📦 Bucket Management</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+                    <button class="btn btn-info" onclick="listAllBuckets()">
+                        📋 List All Buckets
+                    </button>
+                    <button class="btn btn-info" onclick="listDocumentsInBucket()">
+                        📄 List Documents
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Select Bucket for Document Listing</label>
+                    <select id="bucket-for-docs">
+                        <option value="countryinfo" selected>countryinfo</option>
+                        <option value="phonebooks_shadow">phonebooks_shadow</option>
+                        <option value="customer">customer</option>
+                        <option value="logs">logs</option>
+                        <option value="Auto_Navigation_Data">Auto_Navigation_Data</option>
+                    </select>
+                </div>
+                <div id="bucket-docs-result"></div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 14px; color: #dc3545;">🧪 Quick Tests</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+                <div id="quick-tests-bar" class="toolbar-bar"></div>
+            </div>
+            <div id="test-result"></div>
+        </div>
+        
+        <!-- 📘 Query Runner -->
+        <div class="card">
+          <h2 style="margin-bottom: 20px; color: #17a2b8;">🧠 Query Runner & Visualizer</h2>
+          <div class="form-group">
+            <label>N1QL SELECT Query</label>
+            <textarea id="n1ql-query" rows="6" placeholder="SELECT META().id FROM `countryinfo` LIMIT 10">SELECT META().id FROM `countryinfo` LIMIT 10</textarea>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;">
+            <button class="btn btn-primary" onclick="runQuery()">▶️ Run Query</button>
+            <button class="btn btn-info btn-icon" title="Save query" onclick="saveCurrentQueryButton()">💾</button>
+            <div id="query-buttons-bar" class="toolbar-bar"></div>
+          </div>
+          <div id="query-result"></div>
+        </div>
+    </div>
+    
+    <!-- Chatbot -->
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">
+            <h3>🤖 AI Database Assistant</h3>
+            <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="message assistant">
+                👋 Hi! I can help you explore the database. Try asking: "list buckets" or "show HI_KnowledgeBase"
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input" placeholder="Ask about the database..." onkeypress="handleChatKeyPress(event)">
+            <button onclick="sendChatMessage()">Send</button>
+        </div>
+    </div>
+    
+    <button class="chatbot-toggle" onclick="toggleChatbot()">🤖</button>
+    
+    <script src="/dbDashboard/db_dashboard.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Data Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-database"></i> Session Data Viewer</h1>
+            <div class="header-actions">
+                <button id="loadDataBtn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Load Data
+                </button>
+                <input type="file" id="fileInput" accept=".json" style="display: none;">
+                <span class="session-counter">Sessions: <span id="sessionCount">0</span></span>
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span id="currentUser">Loading...</span>
+                </div>
+                <button id="logoutBtn" class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="navigation">
+                <button id="prevBtn" class="btn btn-secondary" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="page-info">
+                    Session <span id="currentSession">0</span> of <span id="totalSessions">0</span>
+                </span>
+                <button id="nextBtn" class="btn btn-secondary" disabled>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="filters">
+                <select id="extractionTypeFilter" class="filter-select">
+                    <option value="">All Extraction Types</option>
+                    <option value="chatgpt">ChatGPT</option>
+                    <option value="Agents">Agents</option>
+                    <option value="failed">Failed</option>
+                    <option value="unknown">Unknown</option>
+                </select>
+                
+                <select id="qaStatusFilter" class="filter-select">
+                    <option value="">All QA Status</option>
+                    <option value="true">QA Pass</option>
+                    <option value="false">QA Fail</option>
+                </select>
+            </div>
+
+             <!-- API Actions (GitHub-style split buttons) -->
+             <div class="api-actions">
+                 <!-- API 1: Agent Extraction -->
+                 <div class="split-button github-merge" id="agentActionGroup">
+                     <button id="agentMainBtn" class="merge-main">
+                         <span class="btn-label">Run Agent Extraction</span>
+                     </button>
+                     <button id="agentToggle" class="merge-caret" aria-expanded="false" aria-controls="agentMenu">
+                         <i class="fas fa-caret-down"></i>
+                     </button>
+                     <div id="agentMenu" class="merge-menu">
+                         <div class="menu-item">
+                             <label class="switch-label">
+                                 <input type="checkbox" id="toggleCheckS3">
+                                 <span>checkfors3</span>
+                                 <em class="hint">(default: false)</em>
+                             </label>
+                         </div>
+                         <div class="menu-item">
+                             <label class="switch-label">
+                                 <input type="checkbox" id="toggleGetReason">
+                                 <span>get_reason</span>
+                                 <em class="hint">(default: false)</em>
+                             </label>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- API 2: Automated QA Check -->
+                 <div class="split-button github-merge" id="qaActionGroup">
+                     <button id="qaMainBtn" class="merge-main">
+                         <span class="btn-label">Run Automated QA Check</span>
+                     </button>
+                     <button id="qaToggle" class="merge-caret" aria-expanded="false" aria-controls="qaMenu">
+                         <i class="fas fa-caret-down"></i>
+                     </button>
+                     <div id="qaMenu" class="merge-menu">
+                         <div class="menu-item heading">extractedfields source</div>
+                         <label class="menu-radio"><input type="radio" name="qaSource" id="qaSourceS3" value="s3" checked> From S3</label>
+                         <label class="menu-radio"><input type="radio" name="qaSource" id="qaSourceAgent" value="agent"> From Agent Extraction</label>
+                     </div>
+                 </div>
+
+                 <!-- API 3: Paddle OCR Extracted PDF -->
+                 <div class="split-button github-merge" id="paddleActionGroup">
+                     <button id="paddleMainBtn" class="merge-main">
+                         <span class="btn-label">Run Paddle OCR</span>
+                     </button>
+                     <button id="paddleToggle" class="merge-caret" aria-expanded="false" aria-controls="paddleMenu">
+                         <i class="fas fa-caret-down"></i>
+                     </button>
+                     <div id="paddleMenu" class="merge-menu">
+                         <div class="menu-item">This returns a PDF. After success you'll get a download button.</div>
+                         <div class="menu-item small">Expected file: <code><span id="expectedPdfName">&lt;sessionid&gt;</span>.pdf</code></div>
+                     </div>
+                 </div>
+             </div>
+        </div>
+
+        <div id="loadingMessage" class="loading">
+            <i class="fas fa-spinner fa-spin"></i> Load JSON data to begin...
+        </div>
+
+        <div id="sessionContainer" class="session-container" style="display: none;">
+            <div class="main-content-wrapper">
+                <!-- Left Content Panel -->
+                <div class="left-content-panel">
+                    <div class="session-header">
+                        <h2 id="sessionTitle"></h2>
+                        <div class="session-badges">
+                            <span id="extractionTypeBadge" class="badge"></span>
+                            <span id="qaStatusBadge" class="badge"></span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>
+                            <span><i class="fas fa-link"></i> PDF Actions</span>
+                            <div class="auto-download-inline">
+                                <span class="switch-text">Auto PDF</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggleAutoDownload">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </h3>
+                        <div class="download-section">
+                            <div class="pdf-buttons" style="width:100%; display:flex; align-items:center; gap:15px;">
+                                <a id="downloadLink" href="#" class="download-btn">
+                                    <i class="fas fa-download"></i> Download PDF
+                                </a>
+                                <button id="viewPdfBtn" class="view-pdf-btn">
+                                    <i class="fas fa-eye"></i> View PDF
+                                </button>
+                                <button id="closePdfBtn" class="close-pdf-btn" style="display: none;">
+                                    <i class="fas fa-times"></i> Close PDF
+                                </button>
+                                <div id="redoBadges" class="redo-badges"></div>
+                            </div>
+                            <span id="downloadUrl" class="url-display"></span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3><i class="fas fa-robot"></i> HI Agent Data</h3>
+                        <div class="json-container">
+                            <div class="json-header">
+                                <button class="copy-btn" onclick="copyToClipboard('hiAgentJson')">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <pre id="hiAgentJson" class="json-content"></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3><i class="fas fa-cloud"></i> S3 Data</h3>
+                        <div class="json-container">
+                            <div class="json-header">
+                                <button class="copy-btn" onclick="copyToClipboard('s3Json')">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <pre id="s3Json" class="json-content"></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3><i class="fas fa-cogs"></i> Content from Template</h3>
+                        <div class="json-container">
+                            <div class="json-header">
+                                <button class="copy-btn" onclick="copyToClipboard('objectJson')">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <pre id="objectJson" class="json-content"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right PDF Panel -->
+                <div class="right-pdf-panel">
+                    <div id="pdfViewerSection" class="pdf-viewer-section-fixed">
+                        <div class="pdf-header">
+                            <h3><i class="fas fa-file-pdf"></i> PDF Viewer</h3>
+                            <div class="pdf-header-controls">
+                                <button id="togglePdfBtn" class="toggle-pdf-btn" title="Toggle PDF Panel (Ctrl+0)">
+                                    <i class="fas fa-compress"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="pdf-container">
+
+                            <div id="pdfViewerContainer" class="pdf-viewer-container">
+                                <div id="pdfDropZone" class="pdf-drop-zone">
+                                    <div class="drop-zone-content">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <h4>Drag & Drop PDF Here</h4>
+                                        <p>Or click "View PDF" button to browse</p>
+                                        <div class="drop-zone-hint">
+                                            Drop your downloaded PDF file here to view it instantly
+                                        </div>
+                                    </div>
+                                </div>
+                                <iframe id="pdfViewer" class="pdf-viewer"></iframe>
+                                <div id="pdfError" class="pdf-error" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <p>Unable to load PDF from URL. Trying local fallback...</p>
+                                    <input type="file" id="localPdfInput" accept=".pdf" style="margin-top: 15px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="error" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText"></span>
+        </div>
+        
+        <!-- Right-side API Response Panel -->
+        <aside id="apiSidePanel" class="api-side-panel hidden">
+            <div class="api-panel-header">
+                <h3 id="apiPanelTitle">API Response</h3>
+                <div class="api-panel-actions">
+                    <button id="apiRerunBtn" class="panel-btn"><i class="fas fa-sync-alt"></i> Rerun</button>
+                    <button id="apiDownloadBtn" class="panel-btn" style="display:none"><i class="fas fa-file-download"></i> Download PDF</button>
+                    <button id="apiPanelClose" class="panel-btn close-btn" title="Close"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="api-panel-content">
+                <pre id="apiResponseContent" class="api-json"></pre>
+            </div>
+        </aside>
+
+        <!-- Small popup for Paddle OCR -->
+        <div id="paddlePopup" class="small-popup hidden">
+            <h3>Paddle OCR Complete</h3>
+            <p>PDF processing completed successfully!</p>
+            <div class="popup-actions">
+                <button id="paddleDownloadBtn" class="btn btn-primary"><i class="fas fa-download"></i> Download PDF</button>
+                <button id="paddlePopupClose" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+
+        <!-- Warning Modal for ChatGPT Sessions -->
+        <div id="warningModal" class="warning-modal hidden">
+            <div class="warning-content">
+                <div class="warning-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>ChatGPT Session Detected</h3>
+                </div>
+                <div class="warning-body">
+                    <p>You are about to run <strong id="warningApiName">API</strong> on a session that was originally processed using <strong>ChatGPT extraction</strong>.</p>
+                    <div class="warning-details">
+                        Session: <span id="warningSessionId">US-12345</span><br>
+                        Current Type: chatgpt
+                    </div>
+                    <p>Running agentic extraction or QA check on ChatGPT sessions may produce different results than expected.</p>
+                    <p><strong>Do you want to proceed?</strong></p>
+                </div>
+                <div class="warning-actions">
+                    <button id="warningCancel" class="btn btn-secondary">Cancel</button>
+                    <button id="warningProceed" class="btn btn-warning">Proceed Anyway</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Session Editor Modal -->
+        <div id="sessionEditorModal" class="session-editor-modal hidden">
+            <div class="session-editor-content">
+                <div class="session-editor-header">
+                    <h2><i class="fas fa-edit"></i> Edit Session IDs</h2>
+                    <button id="sessionEditorClose" class="panel-btn close-btn"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="session-editor-body">
+                    <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+                        <strong>Input mode:</strong>
+                        <label class="menu-radio"><input type="radio" name="sessionInputMode" id="modeTxt" value="txt" checked> Session IDs (.txt)</label>
+                        <label class="menu-radio"><input type="radio" name="sessionInputMode" id="modeJson" value="json"> Redo JSON (comment + redoid)</label>
+                        <label class="menu-radio"><input type="radio" name="sessionInputMode" id="modeSheets" value="sheets"> From Google Sheets</label>
+                    </div>
+                    <div id="editorTxtWrap">
+                        <p>Enter session IDs (one per line):</p>
+                        <textarea id="sessionEditorTextarea" class="session-editor-textarea" placeholder="US-NbfjaW&#10;US-EoKyeZ&#10;US-X2EslH&#10;..."></textarea>
+                    </div>
+                    <div id="editorJsonWrap" style="display:none;">
+                        <p>Paste JSON array with objects containing <code>comment</code> and <code>redoid</code> fields:</p>
+                        <textarea id="sessionEditorJsonTextarea" class="session-editor-textarea" placeholder='[
+  { "comment": "<b>date</b> ...", "redoid": ["US-abc", "US-def"] }
+]'></textarea>
+                    </div>
+                    <div id="editorSheetsWrap" style="display:none;">
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <label>Google Sheet URL
+                                <input id="gsUrlInput" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%; padding:6px;">
+                            </label>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <select id="gsSubsheetSelect" style="flex:1; padding:6px;">
+                                    <option value="">Select sub sheet...</option>
+                                </select>
+                                <button id="gsAddSubsheetBtn" class="btn btn-secondary">+ Add sub sheet</button>
+                            </div>
+                            <div id="gsExtraHeadersWrap" style="display:none;">
+                                <p>Select extra sections to include in JSON (besides column A sessions):</p>
+                                <div id="gsHeadersCheckboxes" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+                                <div id="gsCommentSelectRow" style="display:none; margin-top:6px;">
+                                    <label>Comment header
+                                        <select id="gsCommentHeader" style="padding:6px;"></select>
+                                    </label>
+                                    <span class="small">(Pick exactly one. Redo fields are chosen via checkboxes.)</span>
+                                </div>
+                            </div>
+                            <div id="gsMappingWrap" style="display:none;">
+                                <p>Map columns for inline updates:</p>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                    <label>Developer Status
+                                        <select id="gsMapStatus" style="padding:6px;"></select>
+                                    </label>
+                                    <label>Dev Remarks
+                                        <select id="gsMapRemarks" style="padding:6px;"></select>
+                                    </label>
+                                    <label>Feedback Required
+                                        <select id="gsMapFeedback" style="padding:6px;"></select>
+                                    </label>
+                                    <button id="gsSaveMappingBtn" class="btn">Save Mapping</button>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button id="gsPopulateFromRedoBtn" class="btn">Populate sheet from Redo JSON</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="session-editor-actions">
+                        <button id="sessionEditorCancel" class="btn btn-secondary">Cancel</button>
+                        <button id="sessionEditorSave" class="btn btn-primary"><i class="fas fa-save"></i> Save & Reload Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

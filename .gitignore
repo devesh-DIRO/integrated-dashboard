@@ -1,0 +1,4 @@
+app_startup.log
+config/gemini-credentials.json
+secrets.env
+config/google-service-account.json

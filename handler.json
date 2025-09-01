@@ -1,0 +1,51 @@
+{
+  "quick test button": [
+    {
+      "id": "dfec73f24dfa42edbdad69802ae3543a",
+      "button name": "m72_index (phonebooks_shadow)",
+      "bucket name": "phonebooks_shadow",
+      "document id": "m72_index",
+      "color": "#17a2b8"
+    },
+    {
+      "button name": "View HI_KnowledgeBase",
+      "bucket name": "countryinfo",
+      "document id": "HI_KnowledgeBase",
+      "color": "#28a745"
+    },
+    {
+      "button name": "View HI_Agents",
+      "bucket name": "countryinfo",
+      "document id": "HI_Agents",
+      "color": "#6c63ff"
+    },
+    {
+      "id": "e3105a1a7417427caf840a21fa252e79",
+      "button name": "hiAgenticGlobalPrompts (countryinfo)",
+      "bucket name": "countryinfo",
+      "document id": "hiAgenticGlobalPrompts",
+      "color": "#ffc107"
+    },
+    {
+      "id": "1d66a6af0916473bbe3bfade517bd4d9",
+      "button name": "hiAgenticQAPrompts (countryinfo)",
+      "bucket name": "countryinfo",
+      "document id": "hiAgenticQAPrompts",
+      "color": "#dc3545"
+    }
+  ],
+  "query buttons": [
+    {
+      "id": "976007bb63944b26b1f64b2e6e28d6b2",
+      "button name": "check success range (agentic)",
+      "query": "SELECT\n       autoProcessed,\n       COUNT(*)                                     AS row_cnt,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_rows,\n       ARRAY_AGG(docid)                             AS docids\nFROM   phonebooks_shadow\nWHERE  processedFrom = \"agent\"\n  AND  type          = \"auto_pdf_to_json\"\n  AND  crtime BETWEEN NOW_MILLIS() - 18*3600000 AND NOW_MILLIS()\nGROUP  BY autoProcessed\nORDER  BY autoProcessed DESC;",
+      "color": "#6c63ff"
+    },
+    {
+      "id": "528a7dc1eb644a228c8c5bca5156cacf",
+      "button name": "extract redo content (24hr)",
+      "query": "select template.comment,redoid from countryinfo where\ntype=\"pdf_template\" and (status=\"pending\" or status=\"redo\") AND template.responsefromagents=true and\neptime BETWEEN NOW_MILLIS() - 24*3600000 AND NOW_MILLIS()",
+      "color": "#28a745"
+    }
+  ]
+}

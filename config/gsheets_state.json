@@ -1,0 +1,19 @@
+{
+  "last": {
+    "spreadsheetId": "1CHLGJ6zF_TqnEMFUvC68Ny-WLYY9LUtp7Sh2tjgeaFE",
+    "sheetTitle": "v(01-09-2025)"
+  },
+  "template": {
+    "spreadsheetId": "1cM1hzu_rQC1piwWnBdiJ3g05YUsnEd3UoSlTKM2k3lE",
+    "sheets": {
+      "normal": {
+        "sheetId": 1391288917,
+        "sheetTitle": "normal_template"
+      },
+      "redo": {
+        "sheetId": 1782174844,
+        "sheetTitle": "redo_template"
+      }
+    }
+  }
+}

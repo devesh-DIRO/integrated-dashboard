@@ -1,0 +1,13 @@
+# Additional dependencies for authentication system
+cryptography
+python-dotenv
+flask
+flask_cors
+couchbase
+requests
+
+google-genai
+google-api-python-client
+google-auth
+google-auth-httplib2
+google-auth-oauthlib

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>📈 Stats - Query Runner & Visualizer</title>
+  <link rel="stylesheet" href="/stats.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:20px;">
+    <div class="card">
+      <h2 style="margin-bottom: 20px; color: #17a2b8;">🧠 Query Runner & Visualizer</h2>
+      <div class="form-group">
+        <label>N1QL SELECT Query</label>
+        <textarea id="n1ql-query" rows="6" placeholder="SELECT META().id FROM `countryinfo` LIMIT 10">SELECT META().id FROM `countryinfo` LIMIT 10</textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="runQuery()">▶️ Run Query</button>
+        <button class="btn btn-info btn-icon" title="Save query" onclick="saveCurrentQueryButton()">💾</button>
+        <div id="query-buttons-bar" class="toolbar-bar"></div>
+      </div>
+      <div id="query-result"></div>
+    </div>
+  </div>
+  <script src="/stats.js"></script>
+</body>
+</html>
+
+
